@@ -2,13 +2,13 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telehandler Books</title>
 <style>
   :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#6b7280; --green:#15803d; --red:#b91c1c; --blue:#1d4ed8; --line:#e5e7eb; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:#1d2330; color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%; }
+  header { background:#1d2330; color:#fff; padding:14px 16px; padding-top:max(14px,env(safe-area-inset-top)); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
   header h1 { font-size:18px; margin:0; }
   select, input, button, textarea { font:inherit; }
   select { padding:6px; border-radius:6px; border:none; }
@@ -18,6 +18,7 @@
   .card small { color:var(--muted); display:block; }
   .card strong { font-size:20px; }
   .in strong { color:var(--green); } .out strong { color:var(--red); } .profit strong { color:var(--blue); }
+  .cards .in { background:#f0fdf4; border:2px solid var(--green); } .cards .out { background:#fef2f2; border:2px solid var(--red); } .cards .profit { background:#eff6ff; border:2px solid var(--blue); }
   section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:16px; }
   h2 { font-size:16px; margin:0 0 10px; }
   form { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -26,9 +27,10 @@
   input, select.f, textarea { padding:9px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
   .toggle { display:flex; gap:8px; }
   .toggle label { flex-direction:row; align-items:center; color:var(--ink); }
-  button { padding:10px 14px; border:none; border-radius:8px; background:var(--blue); color:#fff; cursor:pointer; }
+  button { padding:10px 14px; border:none; border-radius:8px; background:var(--blue); color:#fff; cursor:pointer; min-height:40px; }
   button.ghost { background:#e5e7eb; color:var(--ink); }
   button.danger { background:var(--red); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
@@ -37,13 +39,45 @@
   .pos { color:var(--green); } .neg { color:var(--red); }
   img.thumb { width:44px; height:44px; object-fit:cover; border-radius:6px; cursor:pointer; border:1px solid var(--line); }
   .tag { font-size:11px; background:#eef2ff; color:#3730a3; padding:2px 6px; border-radius:4px; }
+  .tag.doc { background:#ecfdf5; color:#065f46; cursor:pointer; }
+  .tag.warn { background:#fef3c7; color:#92400e; }
   .muted { color:var(--muted); font-size:13px; }
   .actions { display:flex; gap:5px; flex-wrap:wrap; }
   .actions button { padding:6px 9px; }
+  details.more { width:100%; } details.more > summary { cursor:pointer; color:var(--blue); font-size:13px; padding:6px 0; list-style:none; } details.more > summary::-webkit-details-marker{display:none}
+  details.more .actions { margin-top:4px; }
   dialog { border:none; border-radius:10px; padding:0; max-width:95vw; }
-  dialog img { max-width:95vw; max-height:85vh; display:block; }
-  dialog button { position:absolute; top:8px; right:8px; }
-  @media (max-width:600px){ form{grid-template-columns:1fr;} .cards{grid-template-columns:1fr;} }
+  dialog .vbody { padding:44px 12px 12px; max-height:92vh; overflow:auto; min-width:min(92vw,320px); }
+  dialog img { max-width:90vw; max-height:80vh; display:block; margin:0 auto 8px; }
+  dialog iframe { width:min(90vw,820px); height:70vh; border:1px solid var(--line); }
+  dialog > button { position:absolute; top:8px; right:8px; }
+  /* colour-coded totals */
+  .totals { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
+  .totals div { border-radius:8px; padding:10px; font-weight:700; border:2px solid; font-size:15px; display:flex; flex-direction:column; }
+  .totals small { font-weight:600; font-size:11px; text-transform:uppercase; opacity:.85; }
+  .totals strong { font-size:19px; }
+  .t-in { background:#dcfce7; border-color:var(--green)!important; color:#14532d; }
+  .t-out { background:#fee2e2; border-color:var(--red)!important; color:#7f1d1d; }
+  .t-profit { background:#dbeafe; border-color:var(--blue)!important; color:#1e3a8a; }
+  .banner { border-radius:10px; padding:12px; margin-bottom:12px; border:1px solid; }
+  .banner.info { background:#eff6ff; border-color:#93c5fd; } .banner.bad { background:#fef2f2; border-color:#fca5a5; color:#7f1d1d; } .banner.ok { background:#f0fdf4; border-color:#86efac; }
+  .scanpanel { border:1px dashed #94a3b8; border-radius:8px; padding:10px; background:#f8fafc; }
+  .scanpanel ul { margin:6px 0 0 18px; padding:0; } .scanpanel li.w { color:#92400e; } .scanpanel li.e { color:var(--red); font-weight:600; }
+  .brk { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:6px 0; font-size:13px; } .brk div { background:#fff; border:1px solid var(--line); border-radius:6px; padding:6px; } .brk b { display:block; font-size:15px; }
+  #preview img { max-width:100%; max-height:260px; border:1px solid var(--line); border-radius:6px; }
+  .qitem { font-size:13px; padding:3px 0; }
+  @media (max-width:720px){
+    main { padding:10px; }
+    form{grid-template-columns:1fr;} .cards{grid-template-columns:1fr;} .totals{grid-template-columns:1fr;} .brk{grid-template-columns:1fr 1fr;}
+    input, select, textarea { font-size:16px; }
+    button { min-height:44px; } .actions button { min-height:40px; }
+    table.entries thead { display:none; }
+    table.entries, table.entries tbody, table.entries tr, table.entries td { display:block; width:100%; }
+    table.entries tr { border:1px solid var(--line); border-radius:10px; margin-bottom:10px; padding:8px; background:#fff; }
+    table.entries td { border:none; padding:4px 2px; }
+    table.entries td[data-label]::before { content:attr(data-label); display:block; font-size:11px; text-transform:uppercase; color:var(--muted); font-weight:600; }
+    table.entries td.num { text-align:left; font-size:18px; font-weight:700; }
+  }
 </style>
 </head>
 <body>
@@ -56,7 +90,7 @@
     <button class="ghost" onclick="exportCSV()">Export CSV</button>
     <button class="ghost" onclick="exportBackup()">Backup</button>
     <label class="ghost" style="padding:10px 14px;border-radius:8px;cursor:pointer;background:#e5e7eb;color:#1d2330;font-size:14px">
-      Restore<input type="file" accept="application/json" onchange="importBackup(event)" hidden>
+      Restore<input type="file" accept="application/json,.json" onchange="importBackup(event)" hidden>
     </label>
     <label class="ghost" style="padding:10px 14px;border-radius:8px;cursor:pointer;background:#e5e7eb;color:#1d2330;font-size:14px">
       Import CSV<input type="file" accept=".csv,text/csv" onchange="importCSV(event)" hidden>
@@ -65,6 +99,9 @@
 </header>
 
 <main>
+  <div id="notice"></div>
+  <div id="banner"></div>
+
   <div class="cards">
     <div class="card in"><small>Income</small><strong id="tIn">£0.00</strong></div>
     <div class="card out"><small>Expenses</small><strong id="tOut">£0.00</strong></div>
@@ -79,38 +116,62 @@
         <label><input type="radio" name="type" value="out" checked> Money out</label>
       </div>
       <label>Date<input type="date" name="date" required></label>
-      <label>Amount (£)<input type="number" name="amount" step="0.01" min="0" required inputmode="decimal"></label>
+      <label>Amount (£) – final amount<input type="number" name="amount" step="0.01" min="0" required inputmode="decimal"></label>
       <label>Category
         <select name="category" class="f" id="cat"></select>
       </label>
       <label>Supplier / customer<input type="text" name="party" placeholder="e.g. Plant Hire Ltd"></label>
       <label class="full">Description<input type="text" name="desc" placeholder="e.g. Diesel for telehandler, site job at Chichester"></label>
+      <label>Invoice number<input type="text" name="invoiceNo" placeholder="e.g. INV-1042" autocapitalize="characters"></label>
       <label>VAT (£, optional)<input type="number" name="vat" step="0.01" min="0" inputmode="decimal"></label>
+      <label>Subtotal before VAT (£, optional)<input type="number" name="net" step="0.01" min="0" inputmode="decimal"></label>
+      <label>Deductions (£, e.g. CIS / discount, optional)<input type="number" name="deductions" step="0.01" min="0" inputmode="decimal"></label>
       <label>Payment
         <select name="pay" class="f">
           <option>Card</option><option>Bank transfer</option><option>Cash</option><option>Cheque</option><option>Other</option>
         </select>
       </label>
       <label class="full">Receipt or ledger photo
-        <input type="file" name="photo" accept="image/*" capture="environment" id="photo">
+        <input type="file" name="photo" accept="image/*,.heic,.heif" capture="environment" id="photo">
       </label>
+      <label class="full">Invoice file (PDF, JPEG, PNG or HEIC) – scanned automatically
+        <input type="file" id="invFile" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple>
+      </label>
+      <div class="full row">
+        <button type="button" class="ghost" onclick="openGmail(editingId)">📧 Find invoice attachments in Gmail</button>
+        <button type="button" class="ghost" id="scanAgainBtn" onclick="scanAgain()" disabled>🔍 Scan again</button>
+      </div>
+      <div class="full muted" id="existingDocs"></div>
+      <div class="full" id="preview"></div>
+      <div class="full scanpanel" id="scanPanel" hidden></div>
       <div class="full row">
         <button type="submit" id="saveButton">Save entry</button>
         <button type="button" class="ghost" id="cancelEdit" onclick="cancelEditing()" hidden>Cancel edit</button>
-        <span class="muted" id="saveMsg"></span>
+        <span class="muted" id="saveMsg" role="status"></span>
       </div>
     </form>
   </section>
 
   <section>
     <h2>Import receipts and income records</h2>
-    <p class="muted">Select screenshots or receipt images from your phone or files. Review each result before saving it as money in or money out. For email receipts, first save the attachment or screenshot to your device.</p>
-    <input type="file" id="batchFiles" accept="image/*,.csv,text/csv" multiple onchange="queueFiles(event)">
+    <p class="muted">Select several receipts, invoices (PDF), screenshots or photos at once, plus CSV files. Each one is read automatically, then waits in the review queue. <b>Nothing is saved until you check it and press Save entry.</b></p>
+    <input type="file" id="batchFiles" accept="image/*,.heic,.heif,application/pdf,.pdf,.csv,text/csv" multiple onchange="queueFiles(event)">
     <div id="queueStatus" class="muted" role="status" style="margin-top:8px"></div>
+    <div id="queueList"></div>
     <div id="queueActions" class="row" style="margin-top:8px" hidden>
-      <button type="button" onclick="loadNextReceipt()">Review next image</button>
+      <button type="button" onclick="loadNextReceipt()">Review next document</button>
       <button type="button" class="ghost" onclick="clearReceiptQueue()">Clear queue</button>
     </div>
+  </section>
+
+  <section>
+    <h2>Gmail attachments (optional, secure Google sign-in)</h2>
+    <p class="muted">Use <b>Find invoice attachments in Gmail</b> above for the simple route: it opens Gmail, you save the attachment, then come back here and attach it. To pick attachments inside this app instead, paste a Google OAuth Web Client ID (read-only Gmail access, token kept in memory only). Authorised JavaScript origin must be this site's address.</p>
+    <div class="row">
+      <input type="text" id="gClient" placeholder="xxxxxxxx.apps.googleusercontent.com" style="flex:1;min-width:220px">
+      <button type="button" class="ghost" onclick="gConnect()">Connect Gmail</button>
+    </div>
+    <div id="gList" style="margin-top:10px"></div>
   </section>
 
   <section>
@@ -121,21 +182,24 @@
       </select>
       <span class="muted" id="count"></span>
     </div>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Photo</th><th class="num">Amount</th><th></th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
+    <div class="totals" id="totalsTop"></div>
+    <table class="entries">
+      <thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Documents</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="totals" id="totalsBottom"></div>
   </section>
 
   <section>
     <h2>Quick summary by category</h2>
     <table><tbody id="summary"></tbody></table>
   </section>
+
+  <p class="muted" id="foot"></p>
 </main>
 
-<dialog id="viewer"><button class="ghost" onclick="viewer.close()">✕</button><img id="viewImg" alt="Receipt"></dialog>
+<input type="file" id="pick" hidden>
+<dialog id="viewer"><button class="ghost" onclick="viewer.close()">✕</button><div class="vbody" id="viewBody"></div></dialog>
 
 <script>
 // Categories follow the HMRC self-employment (SA103) headings so the accountant can use them directly.
@@ -149,189 +213,804 @@ const CATS_OUT = [
   "Clothing (non-uniform)", "Other business expense"
 ];
 const CATS_IN = ["Sales / invoiced work", "Cash-in-hand work", "Other income", "Grant or refund"];
-const KEY = "telehandlerBooks.v1";
-let data = load();
+const KEY = "telehandlerBooks.v1";          // original localStorage key – never modified or deleted by this version
+const PEND = "telehandlerBooks.pendingGmail";
+const $ = id => document.getElementById(id);
+let data = [];
 let editingId = null;
 let receiptQueue = [];
-let viewer = document.getElementById("viewer");
+let formDocs = [];          // documents chosen in the form, stored only when the entry is saved
+let lastScan = null;        // {blob,name} used by "Scan again"
+const viewer = $("viewer");
 
-// Build the tax-year picker (UK tax year runs 6 April to 5 April)
+/* ---------------- IndexedDB storage ---------------- */
+let db = null, dbOK = false;
+function openDB(){
+  return new Promise((res,rej)=>{
+    if (!window.indexedDB) return rej(new Error("IndexedDB is not available in this browser."));
+    const r = indexedDB.open("telehandlerBooksDB", 1);
+    r.onupgradeneeded = ()=>{
+      const d = r.result;
+      d.createObjectStore("entries",{keyPath:"id"});
+      d.createObjectStore("files",{keyPath:"id"}).createIndex("entryId","entryId");
+      d.createObjectStore("meta");
+    };
+    r.onsuccess = ()=>res(r.result);
+    r.onerror = ()=>rej(r.error||new Error("Could not open storage."));
+    r.onblocked = ()=>rej(new Error("Storage is blocked by another open tab. Close other copies of this app."));
+  });
+}
+function idb(stores, mode, work){
+  return new Promise((resolve,reject)=>{
+    let t, result;
+    try { t = db.transaction(stores, mode); } catch(e){ return reject(e); }
+    t.oncomplete = ()=>resolve(result);
+    t.onerror = ()=>reject(t.error);
+    t.onabort = ()=>reject(t.error || new Error("Storage transaction aborted."));
+    work(t, v=>{ result = v; });
+  });
+}
+const getAllEntries = ()=>idb(["entries"],"readonly",(t,set)=>{ const q=t.objectStore("entries").getAll(); q.onsuccess=()=>set(q.result); });
+const getFile = id=>idb(["files"],"readonly",(t,set)=>{ const q=t.objectStore("files").get(id); q.onsuccess=()=>set(q.result); });
+const getMeta = k=>idb(["meta"],"readonly",(t,set)=>{ const q=t.objectStore("meta").get(k); q.onsuccess=()=>set(q.result); });
+const setMeta = (k,v)=>idb(["meta"],"readwrite",t=>{ t.objectStore("meta").put(v,k); });
+// One atomic write: entry + new files + removed files. Resolves only when the browser has committed it.
+function commitEntry(entry, newFiles=[], removeIds=[]){
+  return idb(["entries","files"],"readwrite",t=>{
+    const fs = t.objectStore("files");
+    newFiles.forEach(f=>fs.put(f));
+    removeIds.forEach(id=>fs.delete(id));
+    t.objectStore("entries").put(entry);
+  });
+}
+function explainError(e){
+  const n = (e && (e.name||"")) + " " + (e && e.message || "");
+  if (/Quota/i.test(n)) return "NOT SAVED – the browser's storage is full. Make a Backup, then free up space (or delete old photos) and try again.";
+  return "NOT SAVED – storage failed: " + (e && e.message || e);
+}
+function warn(msg){ showNotice(msg,"bad"); alert(msg); }
+function showNotice(msg, cls="info", id="sys"){
+  let el = document.getElementById("n_"+id);
+  if (!el){ el = document.createElement("div"); el.id = "n_"+id; $("notice").appendChild(el); }
+  el.className = "banner " + cls;
+  el.innerHTML = escapeHTML(msg) + ` <button class="ghost" style="margin-left:8px;padding:2px 8px;min-height:28px" onclick="this.parentNode.remove()">Dismiss</button>`;
+}
+function legacyLoad(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+
+async function initStorage(){
+  try {
+    db = await openDB();
+    dbOK = true;
+    // One-off copy of the original localStorage records into IndexedDB. The original is left untouched.
+    if (!(await getMeta("migratedFromLocalStorage"))){
+      const legacy = legacyLoad();
+      await idb(["entries"],"readwrite",t=>{
+        const s = t.objectStore("entries");
+        legacy.forEach(e=>{ if (e && e.id) s.add({...e}).onerror = ev=>{ ev.preventDefault(); ev.stopPropagation(); }; });
+      });
+      await setMeta("migratedFromLocalStorage", {at:new Date().toISOString(), count:legacy.length});
+      if (legacy.length) showNotice(`Upgrade complete: ${legacy.length} existing entries were copied into the new, larger storage. Your original data has not been touched. Press Backup now for a safe copy.`, "ok", "mig");
+    }
+    data = await getAllEntries();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  } catch(e){
+    dbOK = false;
+    data = legacyLoad();
+    showNotice("WARNING: the new storage could not start (" + (e && e.message || e) + "). Your existing records are shown read-only and changes will NOT be saved. Try another browser, or leave private browsing mode.", "bad", "db");
+  }
+}
+function requireDB(){ if (!dbOK) throw new Error("Storage is unavailable, nothing can be saved."); }
+async function storageInfo(){
+  if (!(navigator.storage && navigator.storage.estimate)) return;
+  try {
+    const {usage,quota} = await navigator.storage.estimate();
+    $("foot").innerHTML = `Storage used: ${(usage/1048576).toFixed(1)} MB of about ${(quota/1048576).toFixed(0)} MB. <a href="legacy-v1.html">Open original v1 (read-only fallback)</a>`;
+    if (quota && usage/quota > 0.8) showNotice("Storage is over 80% full. Make a Backup and remove old photos soon.", "bad", "quota");
+  } catch(e){}
+}
+
+/* ---------------- tax year / formatting ---------------- */
 function taxYearOf(dateStr){
   const d = new Date(dateStr + "T12:00:00");
   const y = d.getFullYear();
   const cutoff = new Date(y, 3, 6, 12);
-  const start = d >= cutoff ? y : y - 1;
-  return start;
+  return d >= cutoff ? y : y - 1;
 }
 function yearLabel(start){ return `6 Apr ${start} – 5 Apr ${start+1}`; }
 function currentTaxYear(){ return taxYearOf(new Date().toISOString().slice(0,10)); }
-
 function fillYears(){
   const ys = new Set([currentTaxYear()]);
   data.forEach(e => ys.add(taxYearOf(e.date)));
-  const sel = document.getElementById("year");
+  const sel = $("year");
   const prev = sel.value;
   sel.innerHTML = [...ys].sort((a,b)=>b-a).map(y=>`<option value="${y}">${yearLabel(y)}</option>`).join("");
   if (prev && ys.has(+prev)) sel.value = prev;
 }
-
 function fillCats(){
-  const sel = document.getElementById("cat");
+  const sel = $("cat");
   const typeIn = document.querySelector('input[name=type]:checked').value === "in";
   sel.innerHTML = (typeIn ? CATS_IN : CATS_OUT).map(c=>`<option>${c}</option>`).join("");
 }
 document.querySelectorAll('input[name=type]').forEach(r=>r.addEventListener("change", fillCats));
-
 function money(n){ return "£" + (Number(n)||0).toFixed(2); }
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
-function save(){
-  try { localStorage.setItem(KEY, JSON.stringify(data)); }
-  catch(e){ alert("Storage is full. Export a backup and delete old photos, or use smaller photos."); }
-}
+function fmtDate(iso){ const [y, m, d] = String(iso).split("-"); return `${d}/${m}/${y}`; }
+function escapeHTML(s){ return String(s??"").replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+const uid = ()=>Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+const r2 = n=>Math.round(n*100)/100;
 
-// Shrink photos so many receipts fit in local storage
-function shrinkImage(file){
-  return new Promise((resolve)=>{
-    if (!file) return resolve(null);
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = ()=>{
-      const max = 1200;
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.8));
-    };
-    img.onerror = ()=>resolve(null);
-    img.src = url;
+/* ---------------- documents ---------------- */
+const isInvDoc = d=>d.kind==="invoice" || d.kind==="email" || d.kind==="file";
+const isPhotoDoc = d=>d.kind==="photo";
+const extOf = (name,type)=> (/\.([a-z0-9]{2,5})$/i.exec(name||"")||[])[1]?.toLowerCase() || (type==="application/pdf"?"pdf":(type||"").includes("png")?"png":"jpg");
+const isHeic = f=>/\.hei[cf]$/i.test(f.name||"") || /hei[cf]/i.test(f.type||"");
+const isPdf = f=>/\.pdf$/i.test(f.name||"") || f.type==="application/pdf";
+const sigOf = f=>`${f.name}|${f.size}|${f.lastModified||0}`;
+const urlCache = new Map();
+async function docURL(doc){
+  if (urlCache.has(doc.id)) return urlCache.get(doc.id);
+  const rec = await getFile(doc.id);
+  if (!rec) return null;
+  const u = URL.createObjectURL(rec.blob);
+  urlCache.set(doc.id,u);
+  return u;
+}
+function loadScript(src, test){
+  return new Promise((resolve, reject)=>{
+    if (test && test()) return resolve();
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = ()=>reject(new Error("Could not load "+src));
+    document.head.appendChild(s);
   });
 }
+function blobToImage(blob){
+  return new Promise((res,rej)=>{ const u=URL.createObjectURL(blob); const i=new Image(); i.onload=()=>{res(i);}; i.onerror=()=>rej(new Error("Image could not be decoded")); i.src=u; i._u=u; });
+}
+function canvasBlob(c, type="image/jpeg", q=0.88){ return new Promise(r=>c.toBlob(r,type,q)); }
 
+// Converts HEIC to JPEG, shrinks very large photos (keeps text readable), leaves PDFs and normal images untouched.
+async function prepareFile(file){
+  if (isPdf(file)) return {blob:file, name:file.name||"invoice.pdf", type:"application/pdf", pdf:true};
+  let blob = file, name = file.name || "photo.jpg";
+  if (isHeic(file)){
+    try {
+      const probe = await blobToImage(file).catch(()=>null);   // Safari can decode HEIC natively
+      if (probe){ const c=document.createElement("canvas"); c.width=probe.naturalWidth; c.height=probe.naturalHeight; c.getContext("2d").drawImage(probe,0,0); blob = await canvasBlob(c); }
+      else { await loadScript("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js",()=>window.heic2any); const out = await heic2any({blob:file,toType:"image/jpeg",quality:0.9}); blob = Array.isArray(out)?out[0]:out; }
+      name = name.replace(/\.hei[cf]$/i,"") + ".jpg";
+    } catch(e){ throw new Error("This HEIC photo could not be converted. Take a screenshot of it or share it as JPEG. ("+e.message+")"); }
+  }
+  if (blob.size > 4*1048576 || !/^image\/(jpeg|png)$/.test(blob.type)){
+    const img = await blobToImage(blob);
+    const max = 2400, scale = Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c = document.createElement("canvas"); c.width=Math.round(img.naturalWidth*scale); c.height=Math.round(img.naturalHeight*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    blob = await canvasBlob(c); name = name.replace(/\.\w+$/,"")+".jpg";
+  }
+  return {blob, name, type:blob.type||"image/jpeg", pdf:false};
+}
+
+/* ---------------- scanning (OCR + PDF text, all in the browser) ---------------- */
+let ocrWorker = null, scanChain = Promise.resolve();
+function setScanStatus(t){ $("saveMsg").textContent = t; }
+async function ocr(imageBlobOrCanvas){
+  await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",()=>window.Tesseract);
+  if (!ocrWorker) ocrWorker = await Tesseract.createWorker("eng",1,{logger:m=>{ if (m.status==="recognizing text") setScanStatus(`Reading text… ${Math.round(m.progress*100)}%`); }});
+  const r = await ocrWorker.recognize(imageBlobOrCanvas);
+  return r.data.text;
+}
+async function pdfExtract(blob){
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",()=>window.pdfjsLib);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf = await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+  let text = "", preview = null;
+  const pages = Math.min(pdf.numPages, 4);
+  for (let p=1;p<=pages;p++){
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    // rebuild visual lines (tables / multiple columns): group by y, order by x
+    const rows = [];
+    tc.items.forEach(it=>{
+      if (!it.str || !it.str.trim()) return;
+      const y = it.transform[5], x = it.transform[4];
+      let row = rows.find(r=>Math.abs(r.y-y)<3);
+      if (!row){ row = {y,items:[]}; rows.push(row); }
+      row.items.push({x,s:it.str,w:it.width||0});
+    });
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{
+      r.items.sort((a,b)=>a.x-b.x);
+      let line="", end=null;
+      r.items.forEach(i=>{ line += (end!==null && i.x-end>1.5 ? "  " : (end!==null?" ":"")) + i.s; end = i.x + i.w; });
+      text += line + "\n";
+    });
+    if (p===1 || text.replace(/\s/g,"").length<40){
+      if (p===1 || !preview){
+        const vp = page.getViewport({scale:2});
+        const c = document.createElement("canvas"); c.width=vp.width; c.height=vp.height;
+        await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+        if (p===1) preview = await canvasBlob(c);
+        if (text.replace(/\s/g,"").length<40) text += "\n" + await ocr(c);   // scanned PDF with no text layer
+      }
+    }
+  }
+  return {text, preview};
+}
+async function extractText(prep){
+  if (prep.pdf) return pdfExtract(prep.blob);
+  const img = await blobToImage(prep.blob);
+  const max = 2600, scale = Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c = document.createElement("canvas"); c.width=Math.round(img.naturalWidth*scale); c.height=Math.round(img.naturalHeight*scale);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return {text: await ocr(c), preview: prep.blob};
+}
+
+/* ---- UK invoice text parser ---- */
+const MON = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec";
+const MONNUM = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+const monNum = s=>MONNUM[s.toLowerCase().slice(0,3)];
+const DATE_RES = [
+  /\b(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4}|\d{2})\b/g,
+  new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?[ \\-]+(${MON})\\.?,?[ \\-]+(\\d{4}|\\d{2})\\b`,"gi"),
+  new RegExp(`\\b(${MON})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b`,"gi"),
+  /\b(\d{4})-(\d{2})-(\d{2})\b/g
+];
+function findDates(line){
+  const out = [];
+  const fix = y=>y<100?y+2000:y;
+  let m;
+  DATE_RES.forEach((re,k)=>{
+    re.lastIndex = 0;
+    while ((m = re.exec(line))){
+      let d,mo,y;
+      if (k===0){ d=+m[1]; mo=+m[2]; y=fix(+m[3]); if (mo>12 && d<=12) [d,mo]=[mo,d]; }
+      else if (k===1){ d=+m[1]; mo=monNum(m[2]); y=fix(+m[3]); }
+      else if (k===2){ mo=monNum(m[1]); d=+m[2]; y=+m[3]; }
+      else { y=+m[1]; mo=+m[2]; d=+m[3]; }
+      const iso = validDate(y,mo,d);
+      if (iso) out.push({iso,idx:m.index});
+    }
+  });
+  return out.sort((a,b)=>a.idx-b.idx);
+}
+function stripDates(line){ let s=line; DATE_RES.forEach(re=>{ re.lastIndex=0; s=s.replace(re," "); }); return s; }
+// Money in UK format: £1,234.56 / 1234.56 / (12.00) / -12.00. Needs pence or a £ sign, so dates, quantities and VAT rates are ignored.
+function moneyVals(line){
+  const s = stripDates(line).replace(/\d+(?:\.\d+)?\s*%/g," ").replace(/\b(?:vat|reg|tel|phone|acc|account|sort)\b[^\d\n]{0,12}(?:gb)?[\d ]{6,}/gi," ");
+  const out = [], re = /(£|GBP\s*)?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?(?!\d)/g;
+  let m;
+  while ((m = re.exec(s))){
+    if (!m[1] && m[3]===undefined) continue;
+    if (m[0].trim()==="" ) continue;
+    let v = parseFloat(m[2].replace(/,/g,"") + "." + (m[3]||"00"));
+    const before = s.slice(0,m.index), after = s.slice(m.index+m[0].length);
+    if (/[-−(]\s*$/.test(before) && !/\d\s*$/.test(before.replace(/[-−(]\s*$/,""))) v = -v;
+    else if (/\)/.test(after.slice(0,2)) && /\(\s*$/.test(before)) v = -v;
+    out.push(v);
+  }
+  return out;
+}
+const SUPPLIER_WORDS = /\b(ltd|limited|llp|plc|& co|services|hire|plant|supplies|garage|motors|tyres|insurance|solutions|group|trading|and sons|& sons)\b/i;
+function categoryGuess(t){
+  const s = t.toLowerCase();
+  const map = [
+    [/diesel|petrol|\bfuel\b|unleaded|\bshell\b|\besso\b|\bbp\b|texaco|\bgulf\b|\bjet\b/, "Fuel & vehicle running costs"],
+    [/plant hire|hire of|hire charge|telehandler hire|equipment hire|hss|speedy|sunbelt|ashtead|a-plant/, "Hire of plant & equipment"],
+    [/mot\b|road tax|vehicle excise|ved\b/, "Vehicle road tax & MOT"],
+    [/tyre|tire|brake|garage|servicing|repair|workshop|spares|halfords/, "Vehicle repairs & maintenance"],
+    [/vehicle insurance|motor insurance|fleet insurance/, "Vehicle insurance"],
+    [/public liability|employers liability|insurance/, "Insurance (public liability, etc.)"],
+    [/cscs|cpcs|nplo|training|course|certificate|ipaf/, "Training & certifications"],
+    [/hi-?vis|ppe|safety boots|gloves|hard hat|helmet|harness/, "PPE & safety gear"],
+    [/vodafone|\bee\b|o2\b|three\b|broadband|mobile|sim only|bt\b|virgin media/, "Phone & internet"],
+    [/accountant|accountancy|solicitor|legal/, "Accountancy & legal fees"],
+    [/bank charge|card fee|merchant fee|stripe|sumup|paypal fee|zettle/, "Bank & card charges"],
+    [/screwfix|toolstation|wickes|travis perkins|jewson|timber|aggregate|cement|materials/, "Cost of goods / materials"],
+    [/hotel|b&b|premier inn|travelodge|meal|subsistence/, "Accommodation & subsistence"]
+  ];
+  for (const [re,c] of map) if (re.test(s)) return c;
+  return null;
+}
+function parseInvoice(text){
+  const lines = String(text).split(/\r?\n/).map(s=>s.replace(/[ \t]+/g," ").trim()).filter(Boolean);
+  const notes = [];
+  const valAt = i=>{
+    const v = moneyVals(lines[i]);
+    if (v.length) return v[v.length-1];
+    const nx = lines[i+1];
+    if (nx && nx.replace(/[£\d.,\s\-()GBP]/gi,"").length<2){ const n = moneyVals(nx); if (n.length) return n[0]; }
+    return null;
+  };
+  const find = (re, ex)=>{ const r=[]; lines.forEach((l,i)=>{ if (re.test(l) && !(ex && ex.test(l))){ const v=valAt(i); if (v!=null) r.push({i,v}); } }); return r; };
+  const last = a=>a.length?a[a.length-1].v:null;
+
+  // --- amounts: final amount, subtotal, VAT, deductions
+  const NOTTOTAL = /sub\s*-?\s*total|\bnet\b|excl|before|\bvat\b|quantity|\bqty\b|items|saving|discount|deduction|\bcis\b|due\s*date|date\s*due/i;
+  let total =
+      last(find(/(amount|balance|total)\s*(due|payable|to\s*pay)|amount\s*payable|please\s*pay|to\s*pay\b|total\s*to\s*pay/i,/due\s*date|date\s*due/i))
+   ?? last(find(/(grand|invoice|gross)\s*total|total\s*(gbp|inc|incl|including|gross)|total\s*£/i, /sub\s*-?\s*total|excl/i))
+   ?? last(find(/\btotal\b/i, NOTTOTAL));
+  const sub = last(find(/sub\s*-?\s*total|\bnet\s*(total|amount|value)?\b|total\s*(net|excl)|excl(uding)?\.?\s*vat|ex\.?\s*vat|before\s*vat|goods\s*(total|value)/i, /vat\s*(no|number|reg)|net\s*pay/i));
+  let vat = last(find(/\bvat\b|value\s*added\s*tax/i, /vat\s*(reg|no\b|number|#)|total\s*(inc|incl)|(inc|incl)\w*\.?\s*vat|excl|\bex\.?\s*vat|\bnet\b|before\s*vat/i));
+  let ded = last(find(/\bcis\b|less\s*cis|deduction|discount|retention|withheld|less\s*:/i));
+  if (ded!=null) ded = Math.abs(ded);
+  let subtotal = sub;
+  if (total==null && subtotal!=null){ total = r2(subtotal + (vat||0) - (ded||0)); notes.push("Final amount calculated from subtotal + VAT − deductions. Check it.");
+  } else if (total==null){
+    const all = lines.flatMap(moneyVals).filter(v=>v>0);
+    if (all.length){ total = Math.max(...all); notes.push("No clear total found – using the largest figure. Check it."); }
+  }
+  if (total!=null && vat!=null && vat>total){ vat = null; }
+  if (vat==null && subtotal!=null && total!=null && total>subtotal+0.005 && !ded){ vat = r2(total-subtotal); notes.push("VAT worked out as final amount − subtotal."); }
+  if (subtotal==null && vat!=null && total!=null){ subtotal = r2(total - vat + (ded||0)); notes.push("Subtotal worked out from final amount − VAT."); }
+  if (subtotal!=null && vat!=null && total!=null && Math.abs(subtotal+vat-(ded||0)-total) > 0.02)
+    notes.push(`Subtotal ${money(subtotal)} + VAT ${money(vat)}${ded?` − deductions ${money(ded)}`:""} does not equal ${money(total)}. Check which figure is right.`);
+
+  // --- date: prefer the invoice/tax-point date, never the due date
+  let date = null;
+  for (const l of lines){ if (/invoice\s*date|date\s*of\s*(issue|invoice)|tax\s*point|issue\s*date|dated|\bdate\b/i.test(l) && !/due|pay\s*by|expir/i.test(l)){ const d=findDates(l); if (d.length){ date=d[0].iso; break; } } }
+  if (!date) for (const l of lines){ if (/due|pay\s*by|expir/i.test(l)) continue; const d=findDates(l); if (d.length){ date=d[0].iso; break; } }
+  if (!date){ const any = lines.map(findDates).find(d=>d.length); if (any){ date = any[0].iso; notes.push("Only a due date was found – check the invoice date."); } }
+
+  // --- invoice number
+  let invoiceNo = null;
+  const tok = s=>{ const m=/^[\s:#.\-]*([A-Z0-9][A-Z0-9\-\/_.]{1,24})/i.exec(s||""); return m && /\d/.test(m[1]) ? m[1].replace(/[.\-]+$/,"") : null; };
+  for (let i=0;i<lines.length && !invoiceNo;i++){
+    const m = /(?:tax\s+)?(?:invoice|inv)\s*(?:no\.?|number|num|ref(?:erence)?|#)\s*(.*)$/i.exec(lines[i]) || /\binvoice\s*[:#]\s*(.*)$/i.exec(lines[i]);
+    if (m && !/vat/i.test(lines[i].slice(0,m.index+5))){ invoiceNo = tok(m[1]) || tok(lines[i+1]); }
+  }
+  if (!invoiceNo) for (let i=0;i<lines.length && !invoiceNo;i++){
+    const m = /\b(?:receipt|order|reference|ref)\s*(?:no\.?|number|num|#)?\s*[:#]?\s*(.*)$/i.exec(lines[i]);
+    if (m && !/vat|reg/i.test(lines[i])) invoiceNo = tok(m[1]);
+  }
+
+  // --- supplier
+  let supplier = null;
+  for (const l of lines.slice(0,40)){ const m=/^(?:from|supplier|billed?\s*from|sold\s*by|issued\s*by)\s*[:\-]\s*(.{3,60})$/i.exec(l); if (m){ supplier=m[1]; break; } }
+  const head = lines.slice(0,12).filter(l=>/[A-Za-z]{3,}/.test(l) && !/^(tax\s+)?invoice|receipt|statement|page\s+\d|date|vat\b|tel\b|phone|www\.|@|^\d|^bill\s*to|^to\s*:|customer|credit note|^order|^ref/i.test(l) && l.length<60);
+  if (!supplier) supplier = head.find(l=>SUPPLIER_WORDS.test(l)) || head[0] || null;
+  if (supplier) supplier = supplier.replace(/[|_]+/g," ").replace(/\s+/g," ").trim();
+
+  // --- description: first line item, else first descriptive line
+  let desc = null;
+  const di = lines.findIndex(l=>/^(item\s*)?(description|details|particulars|product)\b/i.test(l));
+  const clean = l=>l.replace(/(?:£|GBP)?\s*\d[\d,]*\.\d{2}.*$/,"").replace(/\s+\d+(?:\.\d+)?\s*%?\s*$/,"").replace(/\s{2,}.*$/,"").trim();
+  if (di>=0) for (let k=di+1;k<Math.min(di+5,lines.length);k++){ const c=clean(lines[k]); if (/[A-Za-z]{3,}/.test(c) && !/sub\s*-?total|total|vat/i.test(c)){ desc=c; break; } }
+  if (desc) desc = desc.slice(0,90);
+  const category = categoryGuess(lines.join(" "));
+  return {date, supplier, invoiceNo, desc, subtotal, vat, deductions:ded, total, category, notes};
+}
+
+/* ---- duplicates ---- */
+const normTxt = s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function findDuplicates(c, ignoreId, sigs=[]){
+  const out = [];
+  data.forEach(e=>{
+    if (e.id===ignoreId) return;
+    const sameParty = c.party && e.party && (normTxt(e.party)===normTxt(c.party) || normTxt(e.party).includes(normTxt(c.party)) || normTxt(c.party).includes(normTxt(e.party)));
+    if (c.invoiceNo && e.invoiceNo && normTxt(c.invoiceNo)===normTxt(e.invoiceNo) && (sameParty || !c.party || !e.party)){ out.push({e,why:"same invoice number"}); return; }
+    if (c.date && c.date===e.date && c.amount>0 && Math.abs(c.amount-e.amount)<0.005 && (sameParty || !c.party || !e.party) && c.type===e.type){ out.push({e,why:"same date and amount"}); return; }
+    if (sigs.length && (e.docs||[]).some(d=>d.sig && sigs.includes(d.sig))) out.push({e,why:"this exact file is already attached"});
+  });
+  return out;
+}
+function dupText(d){ return d.map(x=>`${fmtDate(x.e.date)} ${x.e.party||x.e.desc||""} ${money(x.e.amount)} (${x.why})`).join("\n"); }
+
+/* ---- scan + review panel ---- */
+function formValues(){
+  const f = $("f");
+  return {type:f.type.value, date:f.date.value, amount:parseFloat(f.amount.value)||0, party:f.party.value.trim(), invoiceNo:f.invoiceNo.value.trim()};
+}
+function showScan(res, extra=[]){
+  const p = $("scanPanel");
+  const w = [...res.notes, ...extra];
+  if (!res.invoiceNo) w.push({e:"No invoice number found. Please add it from the document, or check the supplier has one."});
+  const dups = findDuplicates({...formValues(), invoiceNo:res.invoiceNo||"", date:res.date||"", amount:res.total||0, party:res.supplier||""}, editingId, formDocs.map(d=>d.sig));
+  if (dups.length) w.push({e:"Possible duplicate:\n"+dupText(dups)});
+  p.hidden = false;
+  p.innerHTML = `<b>Scan result</b> <span class="muted">– check everything, then press Save. Nothing has been saved yet.</span>
+    <div class="brk"><div>Subtotal<b>${res.subtotal!=null?money(res.subtotal):"—"}</b></div><div>VAT<b>${res.vat!=null?money(res.vat):"—"}</b></div><div>Deductions<b>${res.deductions!=null?money(res.deductions):"—"}</b></div><div>Final amount<b>${res.total!=null?money(res.total):"—"}</b></div></div>
+    <ul>${w.map(x=>typeof x==="string"?`<li class="w">${escapeHTML(x)}</li>`:`<li class="e">${escapeHTML(x.e).replace(/\n/g,"<br>")}</li>`).join("")}</ul>
+    <details><summary class="muted">Show text that was read</summary><pre style="white-space:pre-wrap;font-size:12px">${escapeHTML(res.text||"")}</pre></details>`;
+}
+function applyScan(res){
+  const f = $("f");
+  if (res.date) f.date.value = res.date;
+  if (res.supplier && !f.party.value.trim()) f.party.value = res.supplier;
+  if (res.invoiceNo) f.invoiceNo.value = res.invoiceNo;
+  if (res.desc && !f.desc.value.trim()) f.desc.value = res.desc;
+  if (res.total!=null) f.amount.value = res.total.toFixed(2);
+  f.vat.value = res.vat!=null ? res.vat.toFixed(2) : f.vat.value;
+  f.net.value = res.subtotal!=null ? res.subtotal.toFixed(2) : f.net.value;
+  f.deductions.value = res.deductions!=null ? res.deductions.toFixed(2) : f.deductions.value;
+  if (res.category && formValues().type==="out"){ const o=[...f.category.options].find(o=>o.value===res.category); if (o) f.category.value = res.category; }
+}
+function setPreview(blob, pdfBlob){
+  const el = $("preview"); el.innerHTML = "";
+  if (!blob) return;
+  const u = URL.createObjectURL(blob);
+  el.innerHTML = `<div class="muted">Preview${pdfBlob?" (page 1 of PDF)":""}:</div><img src="${u}" alt="Document preview">`;
+  if (pdfBlob){ const a=document.createElement("a"); a.href=URL.createObjectURL(pdfBlob); a.target="_blank"; a.textContent=" Open full PDF"; a.style.fontSize="13px"; el.appendChild(a); }
+}
+// Scans a prepared file and fills the form. Never saves.
+function scanPrepared(prep){
+  scanChain = scanChain.then(async ()=>{
+    $("scanAgainBtn").disabled = true;
+    setScanStatus("Reading document… this can take up to 30 seconds");
+    try {
+      const ex = await extractText(prep);
+      setPreview(ex.preview, prep.pdf?prep.blob:null);
+      const res = parseInvoice(ex.text); res.text = ex.text;
+      if (!ex.text.trim()) res.notes.push("No text could be read from this document. Please type the details.");
+      applyScan(res);
+      showScan(res);
+      setScanStatus("Filled in from the document. Please check every figure before saving.");
+    } catch(e){
+      setScanStatus("Could not read the document: " + e.message + " – please type the details.");
+    }
+    $("scanAgainBtn").disabled = false;
+  });
+  return scanChain;
+}
+async function scanAgain(){
+  let prep = lastScan;
+  if (!prep && editingId){
+    const e = data.find(x=>x.id===editingId);
+    const doc = e && (e.docs||[]).find(d=>d.type==="application/pdf"||/^image\//.test(d.type));
+    if (doc){ const rec = await getFile(doc.id); if (rec) prep = {blob:rec.blob,name:rec.name,type:rec.type,pdf:rec.type==="application/pdf"}; }
+    else if (e && e.photo){ prep = {blob: await (await fetch(e.photo)).blob(), name:"photo.jpg", type:"image/jpeg", pdf:false}; }
+  }
+  if (!prep) return alert("Choose a document first.");
+  if (!confirm("Scan again? The amount, date, supplier, invoice number and VAT fields will be refilled from the new scan.")) return;
+  $("f").party.value = $("f").party.value; // keep existing supplier unless blank
+  await scanPrepared(prep);
+}
+// Adds files to the form (not saved until Save entry)
+async function addFormFiles(files, kind){
+  if (!files.length) return;
+  const [first, ...rest] = files;
+  try {
+    const prep = await prepareFile(first);
+    if (kind==="photo") formDocs = formDocs.filter(d=>d.kind!=="photo");
+    formDocs.push({blob:prep.blob, name:prep.name, type:prep.type, kind, sig:sigOf(first)});
+    lastScan = prep;
+    $("existingDocs").innerHTML = pendingDocsText();
+    await scanPrepared(prep);
+  } catch(e){ setScanStatus(e.message); }
+  if (rest.length){ receiptQueue.push(...rest.map(f=>({file:f,kind}))); updateReceiptQueue(); }
+}
+function pendingDocsText(){
+  const parts = [];
+  if (editingId){ const e = data.find(x=>x.id===editingId); if (e){ const n=(e.docs||[]).length + (e.photo?1:0); if (n) parts.push(`${n} attached document(s) will be kept.`); } }
+  if (formDocs.length) parts.push("Will attach on save: " + formDocs.map(d=>escapeHTML(d.name)).join(", "));
+  return parts.length ? `<span class="muted">${parts.join(" ")}</span>` : "";
+}
+$("photo").addEventListener("change", ev=>{ const fs=[...ev.target.files]; if (fs.length) addFormFiles(fs,"photo"); });
+$("invFile").addEventListener("change", ev=>{ const fs=[...ev.target.files]; if (fs.length) addFormFiles(fs,"invoice"); });
+
+/* ---------------- add / edit / delete ---------------- */
 async function addEntry(ev){
   ev.preventDefault();
   const f = ev.target;
-  const btn = f.querySelector("button[type=submit]");
+  const btn = $("saveButton");
+  const msg = $("saveMsg");
   btn.disabled = true;
-  document.getElementById("saveMsg").textContent = "Saving…";
-  const photoFile = f.photo.files[0];
-  const photo = photoFile ? await shrinkImage(photoFile) : null;
-  const entry = {
-    id: editingId || Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-    type: f.type.value,
-    date: f.date.value,
-    amount: parseFloat(f.amount.value) || 0,
-    vat: parseFloat(f.vat.value) || 0,
-    category: f.category.value,
-    party: f.party.value.trim(),
-    desc: f.desc.value.trim(),
-    pay: f.pay.value,
-    photo: photo || (editingId ? data.find(e=>e.id===editingId)?.photo : null) || null
-  };
-  if (editingId) data[data.findIndex(e=>e.id===editingId)] = entry;
-  else data.push(entry);
-  save();
-  cancelEditing();
+  msg.textContent = "Saving…";
+  try {
+    requireDB();
+    const old = editingId ? data.find(e=>e.id===editingId) : null;
+    const id = editingId || uid();
+    const c = {id, type:f.type.value, date:f.date.value, amount:parseFloat(f.amount.value)||0, party:f.party.value.trim(), invoiceNo:f.invoiceNo.value.trim()};
+    const dups = findDuplicates(c, editingId, formDocs.map(d=>d.sig));
+    if (dups.length && !confirm("This looks like a duplicate of:\n\n"+dupText(dups)+"\n\nSave it anyway?")){ msg.textContent="Not saved."; btn.disabled=false; return; }
+    const hasInvoiceDoc = formDocs.some(d=>d.kind!=="photo") || (old && (old.docs||[]).some(isInvDoc));
+    if (!c.invoiceNo && c.type==="out" && hasInvoiceDoc && !confirm("REMINDER: there is no invoice number. Add the number from the invoice if it has one.\n\nSave without an invoice number?")){ f.invoiceNo.focus(); msg.textContent="Add the invoice number, then save."; btn.disabled=false; return; }
+    let docs = old ? [...(old.docs||[])] : [];
+    let legacyPhoto = old ? (old.photo||null) : null;
+    const newFiles = [], removeIds = [];
+    for (const d of formDocs){
+      if (d.kind==="photo"){ docs.filter(isPhotoDoc).forEach(x=>removeIds.push(x.id)); docs = docs.filter(x=>!isPhotoDoc(x)); legacyPhoto = null; }
+      const fid = uid();
+      newFiles.push({id:fid, entryId:id, name:d.name, type:d.type, size:d.blob.size, blob:d.blob});
+      docs.push({id:fid, kind:d.kind, name:d.name, type:d.type, size:d.blob.size, sig:d.sig, added:new Date().toISOString()});
+    }
+    const entry = {...(old||{}), id, type:c.type, date:c.date, amount:c.amount,
+      vat:parseFloat(f.vat.value)||0, category:f.category.value, party:c.party, desc:f.desc.value.trim(), pay:f.pay.value,
+      invoiceNo:c.invoiceNo, net:parseFloat(f.net.value)||0, deductions:parseFloat(f.deductions.value)||0,
+      photo:legacyPhoto, docs};
+    await commitEntry(entry, newFiles, removeIds);        // resolves only after the browser has committed it
+    removeIds.forEach(x=>{ urlCache.delete(x); });
+    const i = data.findIndex(e=>e.id===id);
+    if (i>=0) data[i]=entry; else data.push(entry);
+    cancelEditing();
+    msg.textContent = "Saved ✓ (stored in this browser)";
+    setTimeout(()=>{ if (msg.textContent.startsWith("Saved")) msg.textContent=""; }, 2500);
+    fillYears(); render(); storageInfo();
+  } catch(e){
+    msg.textContent = "";
+    warn(explainError(e));
+  }
   btn.disabled = false;
-  document.getElementById("saveMsg").textContent = "Saved ✓";
-  setTimeout(()=>document.getElementById("saveMsg").textContent="", 2000);
-  fillYears();
-  render();
 }
-
+function resetFormDocs(){
+  formDocs = []; lastScan = null;
+  $("preview").innerHTML = ""; $("scanPanel").hidden = true; $("scanPanel").innerHTML = "";
+  $("existingDocs").innerHTML = ""; $("scanAgainBtn").disabled = true;
+}
 function editEntry(id){
   const e = data.find(x=>x.id===id);
   if (!e) return;
   editingId = id;
-  const f = document.getElementById("f");
-  f.reset();
+  const f = $("f");
+  f.reset(); resetFormDocs();
   f.querySelector(`input[name="type"][value="${e.type}"]`).checked = true;
   fillCats();
   if (![...f.category.options].some(o=>o.value===e.category)) f.category.add(new Option(e.category,e.category));
-  for (const key of ["date","amount","category","party","desc","vat","pay"]) f.elements[key].value = e[key] ?? "";
-  document.getElementById("formTitle").textContent = "Edit entry";
-  document.getElementById("saveButton").textContent = "Save changes";
-  document.getElementById("cancelEdit").hidden = false;
-  document.getElementById("saveMsg").textContent = "Existing receipt is kept unless you choose a replacement.";
+  for (const key of ["date","amount","category","party","desc","vat","pay","invoiceNo","net","deductions"]) f.elements[key].value = (e[key] ?? "") === 0 && ["vat","net","deductions"].includes(key) ? "" : (e[key] ?? "");
+  $("formTitle").textContent = "Edit entry";
+  $("saveButton").textContent = "Save changes";
+  $("cancelEdit").hidden = false;
+  $("scanAgainBtn").disabled = false;
+  $("existingDocs").innerHTML = pendingDocsText();
+  $("saveMsg").textContent = "Existing photos and invoices are kept unless you choose a replacement.";
   f.scrollIntoView({behavior:"smooth",block:"start"});
 }
-
 function cancelEditing(){
   editingId = null;
-  const f = document.getElementById("f");
-  f.reset();
+  const f = $("f");
+  f.reset(); resetFormDocs();
   f.querySelector('input[name="type"][value="out"]').checked = true;
   f.date.value = new Date().toISOString().slice(0,10);
   fillCats();
-  document.getElementById("formTitle").textContent = "Add entry";
-  document.getElementById("saveButton").textContent = "Save entry";
-  document.getElementById("cancelEdit").hidden = true;
-  document.getElementById("saveMsg").textContent = "";
+  $("formTitle").textContent = "Add entry";
+  $("saveButton").textContent = "Save entry";
+  $("cancelEdit").hidden = true;
+  $("saveMsg").textContent = "";
 }
-
-function deleteEntry(id){
-  if (!confirm("Delete this entry and its photo?")) return;
-  if (editingId===id) cancelEditing();
-  data = data.filter(e=>e.id !== id);
-  save(); fillYears(); render();
-}
-
-function viewPhoto(id){
+async function deleteEntry(id){
   const e = data.find(x=>x.id===id);
-  if (!e || !e.photo) return;
-  document.getElementById("viewImg").src = e.photo;
+  if (!e) return;
+  if (!confirm("Delete this entry and all its attached photos and invoices?\n\n"+fmtDate(e.date)+" "+(e.party||e.desc||"")+" "+money(e.amount)+"\n\nThis cannot be undone (use Backup first if unsure).")) return;
+  try {
+    requireDB();
+    await idb(["entries","files"],"readwrite",t=>{ t.objectStore("entries").delete(id); const fs=t.objectStore("files"); (e.docs||[]).forEach(d=>fs.delete(d.id)); });
+    if (editingId===id) cancelEditing();
+    data = data.filter(x=>x.id!==id);
+    fillYears(); render(); storageInfo();
+  } catch(err){ warn("NOT DELETED – storage failed: "+(err.message||err)); }
+}
+
+/* ---------------- per-entry document actions (financial fields are never touched) ---------------- */
+function pickFile(opts, cb){
+  const p = $("pick");
+  p.accept = opts.accept; p.multiple = !!opts.multiple;
+  if (opts.capture) p.setAttribute("capture","environment"); else p.removeAttribute("capture");
+  p.value = "";
+  p.onchange = async ()=>{ const fs=[...p.files]; p.value=""; if (fs.length) await cb(fs); };
+  p.click();
+}
+const ANY_DOC = "application/pdf,.pdf,image/*,.heic,.heif";
+async function attachToEntry(id, files, kind, replaceKinds=[]){
+  try {
+    requireDB();
+    const old = data.find(e=>e.id===id); if (!old) return;
+    let docs = [...(old.docs||[])], legacyPhoto = old.photo||null;
+    const newFiles = [], removeIds = [], sigs = [];
+    for (const file of files){
+      const prep = await prepareFile(file);
+      const fid = uid(), sig = sigOf(file); sigs.push(sig);
+      newFiles.push({id:fid, entryId:id, name:prep.name, type:prep.type, size:prep.blob.size, blob:prep.blob});
+      docs.push({id:fid, kind, name:prep.name, type:prep.type, size:prep.blob.size, sig, added:new Date().toISOString()});
+    }
+    const dup = findDuplicates({...old, id}, id, sigs).filter(x=>x.why.startsWith("this exact"));
+    if (dup.length && !confirm("This file is already attached to:\n"+dupText(dup)+"\n\nAttach it here too?")) return;
+    if (replaceKinds.length){
+      const gone = docs.filter(d=>replaceKinds.includes(d.kind) && !newFiles.some(n=>n.id===d.id));
+      gone.forEach(d=>removeIds.push(d.id));
+      docs = docs.filter(d=>!gone.includes(d));
+      if (replaceKinds.includes("photo")) legacyPhoto = null;
+    }
+    const entry = {...old, docs, photo:legacyPhoto};      // amount, VAT, date, category etc. unchanged
+    await commitEntry(entry, newFiles, removeIds);
+    removeIds.forEach(x=>urlCache.delete(x));
+    data[data.findIndex(e=>e.id===id)] = entry;
+    render(); storageInfo();
+    showNotice("Attached ✓ – stored in this browser.", "ok", "att"); setTimeout(()=>document.getElementById("n_att")?.remove(),3000);
+  } catch(e){ warn(explainError(e)); }
+}
+function addPhoto(id){ pickFile({accept:"image/*,.heic,.heif",capture:true}, fs=>attachToEntry(id,[fs[0]],"photo",["photo"])); }
+function replacePhoto(id){ if (!confirm("Replace the existing photo with a new one?")) return; addPhoto(id); }
+function attachSaved(id){ pickFile({accept:ANY_DOC,multiple:true}, fs=>attachToEntry(id,fs,"invoice")); }
+function replaceInvoice(id){ if (!confirm("Replace the existing invoice file(s) with a new one? The old invoice file will be removed.")) return; pickFile({accept:ANY_DOC}, fs=>attachToEntry(id,[fs[0]],"invoice",["invoice","email","file"])); }
+async function viewDocs(id, onlyInvoices){
+  const e = data.find(x=>x.id===id); if (!e) return;
+  let docs = (e.docs||[]).filter(d=>!onlyInvoices || isInvDoc(d));
+  const body = $("viewBody"); body.innerHTML = "";
+  if (!onlyInvoices && e.photo){ const i=new Image(); i.src=e.photo; i.alt="Receipt"; body.appendChild(i); }
+  for (const d of docs){
+    const u = await docURL(d);
+    const box = document.createElement("div"); box.style.marginBottom="14px";
+    if (!u){ box.textContent = d.name+" – file missing from storage"; body.appendChild(box); continue; }
+    if (d.type==="application/pdf") box.innerHTML = `<div class="muted">${escapeHTML(d.name)}</div><iframe src="${u}" title="${escapeHTML(d.name)}"></iframe><div><a href="${u}" target="_blank">Open PDF in new tab</a></div>`;
+    else if (/^image\//.test(d.type)) box.innerHTML = `<div class="muted">${escapeHTML(d.name)}</div><img src="${u}" alt="${escapeHTML(d.name)}">`;
+    else box.innerHTML = `<a href="${u}" download="${escapeHTML(d.name)}">${escapeHTML(d.name)}</a>`;
+    body.appendChild(box);
+  }
+  if (!body.children.length) body.textContent = "No documents attached.";
   viewer.showModal();
 }
+const viewPhoto = id=>viewDocs(id,false);
+async function downloadInvoice(id){
+  const e = data.find(x=>x.id===id); if (!e) return;
+  const docs = (e.docs||[]).filter(isInvDoc);
+  for (const d of docs){
+    const rec = await getFile(d.id); if (!rec) continue;
+    const base = `invoice_${e.date}_${(e.invoiceNo||e.party||"entry").replace(/[^a-z0-9]+/gi,"-")}`;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(rec.blob); a.download = docs.length>1 ? `${base}_${docs.indexOf(d)+1}.${extOf(d.name,d.type)}` : `${base}.${extOf(d.name,d.type)}`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    await new Promise(r=>setTimeout(r,300));
+  }
+}
 
-function inYear(e){ return taxYearOf(e.date) === +document.getElementById("year").value; }
+/* ---------------- Gmail ---------------- */
+const GMAIL_Q = "has:attachment (invoice OR receipt OR statement)";
+function gmailURL(){ return "https://mail.google.com/mail/u/0/#search/" + encodeURIComponent(GMAIL_Q).replace(/%20/g,"+"); }
+function getPending(){ try { const p=JSON.parse(localStorage.getItem(PEND)); if (p && Date.now()-p.ts < 12*3600e3) return p; } catch(e){} return null; }
+function readDraft(){ const f=$("f"); return {type:f.type.value,date:f.date.value,amount:f.amount.value,category:f.category.value,party:f.party.value,desc:f.desc.value,vat:f.vat.value,pay:f.pay.value,invoiceNo:f.invoiceNo.value,net:f.net.value,deductions:f.deductions.value}; }
+function openGmail(entryId){
+  const e = entryId && data.find(x=>x.id===entryId);
+  const label = e ? `${fmtDate(e.date)} · ${e.party||e.desc||"entry"} · ${money(e.amount)}` : "the entry you were adding";
+  try { localStorage.setItem(PEND, JSON.stringify({entryId:e?entryId:null, label, ts:Date.now(), draft:e?null:readDraft()})); } catch(err){}
+  const w = window.open(gmailURL(), "_blank");
+  if (w) { try{ w.opener = null; }catch(err){} } else location.href = gmailURL();   // popup blocked (some phones): go in this tab
+}
+function showBanner(){
+  const p = getPending(), b = $("banner");
+  if (!p){ b.innerHTML=""; return; }
+  b.innerHTML = `<div class="banner info"><b>Back from Gmail?</b> You were finding an invoice for <b>${escapeHTML(p.label)}</b>.<br>
+    <span class="muted">Save the attachment from Gmail to your phone or computer first, then attach it here.</span>
+    <div class="row" style="margin-top:8px"><button onclick="bannerAttach()">Attach the saved invoice</button>
+    <button class="ghost" onclick="openGmail(getPending()&&getPending().entryId)">Open Gmail again</button>
+    <button class="ghost" onclick="clearPending()">Not now</button></div></div>`;
+}
+function clearPending(){ localStorage.removeItem(PEND); showBanner(); }
+function bannerAttach(){
+  const p = getPending(); if (!p) return;
+  pickFile({accept:ANY_DOC,multiple:true}, async fs=>{ await handleGmailFiles(fs, p.entryId); clearPending(); });
+}
+async function handleGmailFiles(files, entryId){
+  if (entryId && data.some(e=>e.id===entryId)) return attachToEntry(entryId, files, "email");
+  const p = getPending();
+  if (p && p.draft && !$("f").amount.value && !editingId){ const f=$("f"),d=p.draft; for (const k in d) if (f.elements[k]) f.elements[k].value=d[k]; }
+  $("f").scrollIntoView({behavior:"smooth",block:"start"});
+  await addFormFiles(files, "email");
+}
+["visibilitychange","focus","pageshow"].forEach(ev=>window.addEventListener(ev,()=>{ if (document.visibilityState!=="hidden") showBanner(); }));
 
+// Optional Google OAuth (read-only Gmail). Token lives in memory only.
+let gToken = null;
+function gConnect(){
+  const cid = $("gClient").value.trim();
+  if (!/\.apps\.googleusercontent\.com$/.test(cid)) return alert("Paste your Google OAuth Web Client ID (ends .apps.googleusercontent.com). Until then use the Find invoice attachments in Gmail button.");
+  localStorage.setItem("telehandlerBooks.gClientId", cid);
+  loadScript("https://accounts.google.com/gsi/client",()=>window.google&&google.accounts).then(()=>{
+    google.accounts.oauth2.initTokenClient({client_id:cid, scope:"https://www.googleapis.com/auth/gmail.readonly",
+      callback:r=>{ if (r.error) return alert("Google sign-in failed: "+r.error); gToken=r.access_token; gSearch(); }}).requestAccessToken();
+  }).catch(e=>alert(e.message));
+}
+async function gapi(path){ const r = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/"+path,{headers:{Authorization:"Bearer "+gToken}}); if (!r.ok) throw new Error("Gmail said "+r.status); return r.json(); }
+async function gSearch(){
+  const box = $("gList"); box.textContent = "Searching Gmail…";
+  try {
+    const list = await gapi("messages?maxResults=20&q="+encodeURIComponent(GMAIL_Q));
+    const items = [];
+    for (const m of (list.messages||[])){
+      const full = await gapi("messages/"+m.id+"?format=full");
+      const hd = n=>(full.payload.headers.find(h=>h.name.toLowerCase()===n)||{}).value||"";
+      const atts = []; (function walk(p){ if (p.filename && p.body && p.body.attachmentId && /pdf|image/i.test(p.mimeType)) atts.push(p); (p.parts||[]).forEach(walk); })(full.payload);
+      atts.forEach(a=>items.push({mid:m.id, aid:a.body.attachmentId, name:a.filename, type:a.mimeType, from:hd("from"), subj:hd("subject"), date:hd("date")}));
+    }
+    window._gItems = items;
+    box.innerHTML = items.length ? items.map((it,i)=>`<div class="qitem"><b>${escapeHTML(it.name)}</b> · ${escapeHTML(it.from)}<br><span class="muted">${escapeHTML(it.subj)}</span>
+      <div class="row"><button onclick="gUse(${i},false)">Scan as new entry</button><button class="ghost" onclick="gUse(${i},true)">Attach to entry being edited</button></div></div>`).join("") : "No PDF or image attachments found.";
+  } catch(e){ box.textContent = "Could not read Gmail: "+e.message; }
+}
+async function gUse(i, toEdit){
+  const it = window._gItems[i];
+  try {
+    const att = await gapi(`messages/${it.mid}/attachments/${it.aid}`);
+    const b64 = att.data.replace(/-/g,"+").replace(/_/g,"/");
+    const bin = atob(b64), arr = new Uint8Array(bin.length); for (let k=0;k<bin.length;k++) arr[k]=bin.charCodeAt(k);
+    const file = new File([arr], it.name, {type:it.type});
+    if (toEdit){ if (!editingId) return alert("Press Edit on an entry first."); await attachToEntry(editingId,[file],"email"); }
+    else { $("f").scrollIntoView({behavior:"smooth"}); await addFormFiles([file],"email"); }
+  } catch(e){ alert("Could not download that attachment: "+e.message); }
+}
+
+/* ---------------- render ---------------- */
+function totalsHTML(tin,tout){
+  const p = tin - tout;
+  return `<div class="t-in"><small>Total income</small><strong>${money(tin)}</strong></div>
+          <div class="t-out"><small>Total expenses</small><strong>${money(tout)}</strong></div>
+          <div class="t-profit"><small>Profit</small><strong>${p<0?"−":""}${money(Math.abs(p))}</strong></div>`;
+}
+function inYear(e){ return taxYearOf(e.date) === +$("year").value; }
+function actionButtons(e){
+  const docs = e.docs||[];
+  const hasPhoto = !!e.photo || docs.some(isPhotoDoc);
+  const inv = docs.some(isInvDoc);
+  return `<div class="actions"><button class="ghost" data-act="edit" data-id="${e.id}">Edit</button><button class="danger" data-act="del" data-id="${e.id}">Delete</button></div>
+  <details class="more"><summary>Documents ▾</summary><div class="actions">
+    <button class="ghost" data-act="${hasPhoto?"repphoto":"addphoto"}" data-id="${e.id}">${hasPhoto?"Replace photo":"Add photo"}</button>
+    <button class="ghost" data-act="email" data-id="${e.id}">Add email invoice</button>
+    <button class="ghost" data-act="attach" data-id="${e.id}">Attach saved file</button>
+    ${inv?`<button class="ghost" data-act="viewinv" data-id="${e.id}">View invoice</button>
+    <button class="ghost" data-act="dlinv" data-id="${e.id}">Download invoice</button>
+    <button class="ghost" data-act="repinv" data-id="${e.id}">Replace invoice</button>`:""}
+  </div></details>`;
+}
 function render(){
-  const year = +document.getElementById("year").value;
-  const filter = document.getElementById("filter").value;
+  const year = +$("year").value;
+  const filter = $("filter").value;
   const list = data.filter(inYear).sort((a,b)=> a.date < b.date ? 1 : -1);
-
   const tin = list.filter(e=>e.type==="in").reduce((s,e)=>s+e.amount,0);
   const tout = list.filter(e=>e.type==="out").reduce((s,e)=>s+e.amount,0);
-  document.getElementById("tIn").textContent = money(tin);
-  document.getElementById("tOut").textContent = money(tout);
   const p = tin - tout;
-  const pe = document.getElementById("tProfit");
-  pe.textContent = money(p);
-  pe.style.color = p < 0 ? "var(--red)" : "";
+  $("tIn").textContent = money(tin);
+  $("tOut").textContent = money(tout);
+  $("tProfit").textContent = (p<0?"−":"") + money(Math.abs(p));
+  $("totalsTop").innerHTML = $("totalsBottom").innerHTML = totalsHTML(tin,tout);
 
   const shown = list.filter(e => filter==="all" || e.type===filter);
-  document.getElementById("count").textContent = `${shown.length} entr${shown.length===1?"y":"ies"} in ${yearLabel(year)}`;
-  document.getElementById("rows").innerHTML = shown.length ? shown.map(e=>`
-    <tr>
-      <td>${fmtDate(e.date)}</td>
-      <td>${escapeHTML(e.party || "—")}<br><span class="muted">${escapeHTML(e.desc)}</span>${e.vat?`<br><span class="muted">VAT ${money(e.vat)}</span>`:""}</td>
-      <td><span class="tag">${escapeHTML(e.category)}</span></td>
-      <td>${e.photo ? `<img class="thumb" src="${e.photo}" onclick="viewPhoto('${e.id}')" alt="receipt">` : ""}</td>
-      <td class="num ${e.type==="in"?"pos":"neg"}">${e.type==="in"?"+":"−"}${money(e.amount)}</td>
-      <td><div class="actions"><button class="ghost" onclick="editEntry('${e.id}')">Edit</button><button class="danger" onclick="deleteEntry('${e.id}')">Delete</button></div></td>
-    </tr>`).join("") : `<tr><td colspan="6" class="muted">No entries for this tax year yet.</td></tr>`;
+  $("count").textContent = `${shown.length} entr${shown.length===1?"y":"ies"} in ${yearLabel(year)}`;
+  $("rows").innerHTML = shown.length ? shown.map(e=>{
+    const docs = e.docs||[];
+    const photoDoc = docs.find(isPhotoDoc);
+    const thumb = e.photo ? `<img class="thumb" src="${e.photo}" data-act="view" data-id="${e.id}" alt="receipt">`
+      : photoDoc ? `<img class="thumb" data-docid="${photoDoc.id}" data-act="view" data-id="${e.id}" alt="receipt">` : "";
+    const chips = docs.filter(isInvDoc).map(d=>`<span class="tag doc" data-act="viewinv" data-id="${e.id}">${d.kind==="email"?"✉":"📄"} ${escapeHTML(d.name.length>22?d.name.slice(0,19)+"…":d.name)}</span>`).join(" ");
+    const missing = docs.some(isInvDoc) && !e.invoiceNo ? ` <span class="tag warn">no invoice no.</span>` : "";
+    return `<tr>
+      <td data-label="Date">${fmtDate(e.date)}</td>
+      <td data-label="Details">${escapeHTML(e.party || "—")}<br><span class="muted">${escapeHTML(e.desc)}</span>${e.invoiceNo?`<br><span class="muted">Inv ${escapeHTML(e.invoiceNo)}</span>`:""}${e.vat?`<br><span class="muted">VAT ${money(e.vat)}</span>`:""}${missing}</td>
+      <td data-label="Category"><span class="tag">${escapeHTML(e.category)}</span></td>
+      <td data-label="Documents">${thumb} ${chips}</td>
+      <td class="num ${e.type==="in"?"pos":"neg"}" data-label="Amount">${e.type==="in"?"+":"−"}${money(e.amount)}</td>
+      <td>${actionButtons(e)}</td>
+    </tr>`; }).join("") : `<tr><td colspan="6" class="muted">No entries for this tax year yet.</td></tr>`;
+  document.querySelectorAll("#rows img[data-docid]").forEach(async img=>{ const u=await docURL({id:img.dataset.docid}); if (u) img.src=u; });
 
   const byCat = {};
   list.forEach(e => { const k = (e.type==="in"?"IN: ":"") + e.category; byCat[k] = (byCat[k]||0) + e.amount; });
   const keys = Object.keys(byCat).sort((a,b)=>byCat[b]-byCat[a]);
-  document.getElementById("summary").innerHTML = keys.length
-    ? keys.map(k=>`<tr><td>${escapeHTML(k)}</td><td class="num">${money(byCat[k])}</td></tr>`).join("")
+  $("summary").innerHTML = keys.length
+    ? keys.map(k=>`<tr><td>${escapeHTML(k)}</td><td class="num ${k.startsWith("IN: ")?"pos":"neg"}">${money(byCat[k])}</td></tr>`).join("")
+      + `<tr><td><b class="pos">Total income</b></td><td class="num pos"><b>${money(tin)}</b></td></tr><tr><td><b class="neg">Total expenses</b></td><td class="num neg"><b>${money(tout)}</b></td></tr><tr><td><b style="color:var(--blue)">Profit</b></td><td class="num" style="color:var(--blue)"><b>${p<0?"−":""}${money(Math.abs(p))}</b></td></tr>`
     : `<tr><td class="muted">Nothing to summarise yet.</td></tr>`;
 }
+$("rows").addEventListener("click", ev=>{
+  const t = ev.target.closest("[data-act]"); if (!t) return;
+  const id = t.dataset.id;
+  ({edit:editEntry, del:deleteEntry, view:viewPhoto, viewinv:i=>viewDocs(i,true), dlinv:downloadInvoice, addphoto:addPhoto, repphoto:replacePhoto, attach:attachSaved, repinv:replaceInvoice, email:openGmail})[t.dataset.act](id);
+});
 
-function escapeHTML(s){ return String(s??"").replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-
+/* ---------------- CSV ---------------- */
 function csvCell(v){ const s = String(v??""); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; }
-
-function exportCSV(){
-  const year = +document.getElementById("year").value;
+function download(name, content, type){
+  const blob = content instanceof Blob ? content : new Blob([content], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+async function exportCSV(){
+  const year = +$("year").value;
   const list = data.filter(inYear).sort((a,b)=> a.date < b.date ? -1 : 1);
-  const head = ["Date","Type","Category","Supplier/Customer","Description","Amount (GBP)","VAT (GBP)","Payment","Receipt photo"];
+  const head = ["Date","Type","Category","Supplier/Customer","Description","Amount (GBP)","VAT (GBP)","Payment","Receipt photo","Invoice number","Subtotal (GBP)","Deductions (GBP)","Documents"];
   const lines = [head.join(",")];
   list.forEach((e,i)=>{
-    const photoName = e.photo ? `receipt_${e.date}_${i+1}.jpg` : "";
-    lines.push([e.date, e.type==="in"?"Income":"Expense", e.category, e.party, e.desc, e.amount.toFixed(2), e.vat?e.vat.toFixed(2):"", e.pay, photoName].map(csvCell).join(","));
+    const docs = e.docs||[];
+    const hasPhoto = e.photo || docs.some(isPhotoDoc);
+    const photoName = hasPhoto ? `receipt_${e.date}_${i+1}.jpg` : "";
+    lines.push([e.date, e.type==="in"?"Income":"Expense", e.category, e.party, e.desc, e.amount.toFixed(2), e.vat?e.vat.toFixed(2):"", e.pay, photoName,
+      e.invoiceNo||"", e.net?e.net.toFixed(2):"", e.deductions?e.deductions.toFixed(2):"", docs.map(d=>d.name).join("; ")].map(csvCell).join(","));
   });
   const tin = list.filter(e=>e.type==="in").reduce((s,e)=>s+e.amount,0);
   const tout = list.filter(e=>e.type==="out").reduce((s,e)=>s+e.amount,0);
@@ -339,32 +1018,14 @@ function exportCSV(){
   lines.push(`,,,,Total income,${tin.toFixed(2)}`);
   lines.push(`,,,,Total expenses,${tout.toFixed(2)}`);
   lines.push(`,,,,Profit,${(tin-tout).toFixed(2)}`);
-  download(`telehandler-${year}-${year+1}.csv`, "\ufeff" + lines.join("\n"), "text/csv");
-
-  // Receipt photos download separately, numbered to match the CSV
-  list.forEach((e,i)=>{ if (e.photo) setTimeout(()=>{ const a=document.createElement("a"); a.href=e.photo; a.download=`receipt_${e.date}_${i+1}.jpg`; a.click(); }, 300*i); });
+  download(`telehandler-${year}-${year+1}.csv`, "﻿" + lines.join("\n"), "text/csv");
+  // Receipt photos download separately, numbered to match the CSV (full document set is in Backup)
+  for (let i=0;i<list.length;i++){
+    const e = list[i]; const pd = (e.docs||[]).find(isPhotoDoc);
+    if (e.photo) setTimeout(()=>{ const a=document.createElement("a"); a.href=e.photo; a.download=`receipt_${e.date}_${i+1}.jpg`; a.click(); }, 300*i);
+    else if (pd){ const rec = await getFile(pd.id); if (rec) setTimeout(()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(rec.blob); a.download=`receipt_${e.date}_${i+1}.${extOf(rec.name,rec.type)}`; a.click(); }, 300*i); }
+  }
 }
-
-function exportBackup(){
-  download(`telehandler-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(data), "application/json");
-}
-function importBackup(ev){
-  const file = ev.target.files[0]; if (!file) return;
-  const r = new FileReader();
-  r.onload = ()=>{
-    try {
-      const incoming = JSON.parse(r.result);
-      if (!Array.isArray(incoming)) throw new Error();
-      const ids = new Set(data.map(e=>e.id));
-      incoming.forEach(e=>{ if (!ids.has(e.id)) data.push(e); });
-      save(); fillYears(); render();
-      alert(`Restored. ${incoming.length} entries checked.`);
-    } catch(e){ alert("That backup file could not be read."); }
-  };
-  r.readAsText(file);
-}
-
-// Quoted fields, commas in descriptions and CRLF files are supported.
 function parseCSV(text){
   const rows = [];
   let row = [], field = "", q = false;
@@ -384,7 +1045,6 @@ function parseCSV(text){
   if (field || row.length){ row.push(field); rows.push(row); }
   return rows;
 }
-
 function csvDate(value){
   const s = String(value||"").trim();
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
@@ -393,6 +1053,7 @@ function csvDate(value){
   return m ? validDate(+m[3],+m[2],+m[1]) : null;
 }
 function validDate(y,m,d){
+  if (!y||!m||!d) return null;
   const v = new Date(Date.UTC(y,m-1,d));
   return v.getUTCFullYear()===y && v.getUTCMonth()===m-1 && v.getUTCDate()===d
     ? `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}` : null;
@@ -411,22 +1072,24 @@ function csvAmount(value){
 function recordKey(e){
   return [e.date,e.type,e.category,e.party,e.desc,Number(e.amount).toFixed(2),Number(e.vat||0).toFixed(2),e.pay].join("\u001f");
 }
+const invKey = e=> e.invoiceNo && e.party ? normTxt(e.party)+"|"+normTxt(e.invoiceNo) : null;
 function normalHeader(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
-function importCSVText(text){
-  const rows=parseCSV(String(text).replace(/^\ufeff/,"")).filter(r=>r.some(v=>v.trim()));
+async function importCSVText(text){
+  requireDB();
+  const rows=parseCSV(String(text).replace(/^﻿/,"")).filter(r=>r.some(v=>v.trim()));
   if (!rows.length) throw new Error("The CSV is empty.");
   const heads=rows[0].map(normalHeader);
-  const col=(names,fallback)=>{
-    const index=heads.findIndex(h=>names.includes(h));
-    return index<0 ? fallback : index;
-  };
+  const col=(names,fallback)=>{ const index=heads.findIndex(h=>names.includes(h)); return index<0 ? fallback : index; };
   const hasHeader=heads.includes("date") || heads.includes("transactiondate");
-  const idx={date:col(["date","transactiondate"],0),type:col(["type","transactiontype"],1),cat:col(["category"],2),party:col(["suppliercustomer","supplier","customer","payee"],3),desc:col(["description","details"],4),amount:col(["amountgbp","amount","total"],5),vat:col(["vatgbp","vat"],-1),pay:col(["payment","paymentmethod"],-1),notes:col(["notes"],-1)};
+  const idx={date:col(["date","transactiondate"],0),type:col(["type","transactiontype"],1),cat:col(["category"],2),party:col(["suppliercustomer","supplier","customer","payee"],3),desc:col(["description","details"],4),amount:col(["amountgbp","amount","total"],5),vat:col(["vatgbp","vat"],-1),pay:col(["payment","paymentmethod"],-1),notes:col(["notes"],-1),
+    inv:col(["invoicenumber","invoiceno","invno","invoicenum"],-1),net:col(["subtotalgbp","netgbp","subtotal","net"],-1),ded:col(["deductionsgbp","deductions"],-1)};
   const seen=new Set(data.map(recordKey));
+  const seenInv=new Set(data.map(invKey).filter(Boolean));
   let added=0, skipped=0, duplicates=0;
+  const fresh=[];
   for (const row of rows.slice(hasHeader?1:0)){
     const date=csvDate(row[idx.date]);
-    if (!date){ skipped++; continue; } // Includes exported summary rows.
+    if (!date){ skipped++; continue; }
     const signed=csvAmount(row[idx.amount]);
     if (!Number.isFinite(signed) || signed===0){ skipped++; continue; }
     const typeTxt=String(row[idx.type]||"").trim();
@@ -437,139 +1100,127 @@ function importCSVText(text){
     const category=allowed.includes(rawCategory)?rawCategory:(type==="in"?"Other income":"Other business expense");
     const description=String(row[idx.desc]||"").trim();
     const notes=idx.notes>=0 ? String(row[idx.notes]||"").trim() : "";
-    const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,9),date,type,category,
+    const entry={id:uid(),date,type,category,
       party:String(row[idx.party]||"").trim(),desc:[description,notes].filter(Boolean).join(" - "),
       amount:Math.abs(signed),vat:idx.vat>=0 ? Math.abs(csvAmount(row[idx.vat])||0):0,
-      pay:idx.pay>=0 ? String(row[idx.pay]||"Other").trim()||"Other":"Other",photo:null};
-    const key=recordKey(entry);
-    if (seen.has(key)){ duplicates++; continue; }
-    seen.add(key);data.push(entry);added++;
+      pay:idx.pay>=0 ? String(row[idx.pay]||"Other").trim()||"Other":"Other",photo:null,
+      invoiceNo:idx.inv>=0?String(row[idx.inv]||"").trim():"", net:idx.net>=0?Math.abs(csvAmount(row[idx.net])||0):0, deductions:idx.ded>=0?Math.abs(csvAmount(row[idx.ded])||0):0, docs:[]};
+    const key=recordKey(entry), ik=invKey(entry);
+    if (seen.has(key) || (ik && seenInv.has(ik))){ duplicates++; continue; }
+    seen.add(key); if (ik) seenInv.add(ik); fresh.push(entry); added++;
   }
   if (!added && !duplicates) throw new Error("No valid transactions found. Use Date, Type, Category, Supplier/Customer, Description and Amount columns.");
-  save();fillYears();render();
+  if (fresh.length) await idb(["entries"],"readwrite",t=>{ const s=t.objectStore("entries"); fresh.forEach(e=>s.put(e)); });
+  data.push(...fresh);
+  fillYears();render();
   return `Imported ${added} entries. ${duplicates} duplicates ignored. ${skipped} invalid/summary rows skipped.`;
 }
-
-function importCSV(ev){
+async function importCSV(ev){
   const file = ev.target.files[0]; if (!file) return;
-  const r = new FileReader();
-  r.onload = ()=>{
-    try {
-      alert(importCSVText(r.result));
-    } catch(e){ alert(`CSV import failed: ${e.message}`); }
-  };
-  r.readAsText(file);
+  try { alert(await importCSVText(await file.text())); } catch(e){ alert(`CSV import failed: ${e.message}`); }
   ev.target.value = "";
 }
 
+/* ---------------- full backup / restore (entries + every photo and PDF) ---------------- */
+function blobToDataURL(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
+async function exportBackup(){
+  try {
+    const parts = [`{"format":"telehandler-books-backup","version":2,"created":${JSON.stringify(new Date().toISOString())},"entries":${JSON.stringify(data)},"files":[`];
+    let first = true, missing = 0;
+    for (const e of data) for (const d of (e.docs||[])){
+      const rec = await getFile(d.id);
+      if (!rec){ missing++; continue; }
+      parts.push((first?"":",") + JSON.stringify({id:rec.id,entryId:rec.entryId,name:rec.name,type:rec.type,size:rec.size,data:await blobToDataURL(rec.blob)}));
+      first = false;
+    }
+    parts.push("]}");
+    download(`telehandler-backup-${new Date().toISOString().slice(0,10)}.json`, new Blob(parts,{type:"application/json"}));
+    showNotice(`Backup downloaded: ${data.length} entries${missing?`, WARNING ${missing} attachment(s) were missing from storage`:""}. Keep the file somewhere safe (Drive, email to yourself).`, missing?"bad":"ok", "bk");
+  } catch(e){ warn("Backup failed: "+(e.message||e)); }
+}
+async function importBackup(ev){
+  const file = ev.target.files[0]; if (!file) return;
+  ev.target.value = "";
+  try {
+    requireDB();
+    const parsed = JSON.parse(await file.text());
+    const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+    const files = Array.isArray(parsed) ? [] : (parsed.files||[]);
+    if (!Array.isArray(incoming)) throw new Error("not a backup");
+    const have = new Map(data.map(e=>[e.id,e]));
+    const haveFiles = new Set();
+    for (const e of data) for (const d of (e.docs||[])) haveFiles.add(d.id);
+    const toPut = [], filePut = []; let added=0, merged=0;
+    const fileMap = new Map(files.map(f=>[f.id,f]));
+    for (const e of incoming){
+      if (!e || !e.id) continue;
+      const cur = have.get(e.id);
+      if (!cur){ toPut.push(e); added++; }
+      else { // existing entry: financial data untouched, only missing documents are added
+        const missingDocs = (e.docs||[]).filter(d=>!(cur.docs||[]).some(x=>x.id===d.id) && fileMap.has(d.id));
+        if (missingDocs.length){ toPut.push({...cur, docs:[...(cur.docs||[]), ...missingDocs]}); merged++; }
+      }
+    }
+    for (const e of toPut) for (const d of (e.docs||[])){
+      const f = fileMap.get(d.id); if (!f || haveFiles.has(d.id)) continue;
+      filePut.push({id:f.id, entryId:f.entryId||e.id, name:f.name, type:f.type, size:f.size, blob:await (await fetch(f.data)).blob()});
+    }
+    await idb(["entries","files"],"readwrite",t=>{ const es=t.objectStore("entries"), fs=t.objectStore("files"); toPut.forEach(e=>es.put(e)); filePut.forEach(f=>fs.put(f)); });
+    toPut.forEach(e=>{ const i=data.findIndex(x=>x.id===e.id); if (i>=0) data[i]=e; else data.push(e); });
+    fillYears(); render(); storageInfo();
+    alert(`Restored. ${incoming.length} entries checked: ${added} added, ${merged} got missing documents, the rest already existed (left unchanged). ${filePut.length} files restored.`);
+  } catch(e){ alert(e.message==="not a backup" || e instanceof SyntaxError ? "That backup file could not be read." : explainError(e)); }
+}
+
+/* ---------------- batch import + review queue ---------------- */
 async function queueFiles(ev){
   const files=[...ev.target.files];
   ev.target.value="";
   const csv=files.filter(f=>/\.csv$/i.test(f.name));
-  const images=files.filter(f=>f.type.startsWith("image/"));
+  const docs=files.filter(f=>!/\.csv$/i.test(f.name) && (f.type.startsWith("image/") || isPdf(f) || isHeic(f)));
   for (const file of csv){
-    try { alert(`${file.name}: ${importCSVText(await file.text())}`); }
+    try { alert(`${file.name}: ${await importCSVText(await file.text())}`); }
     catch(e){ alert(`${file.name}: ${e.message}`); }
   }
-  receiptQueue.push(...images);
+  const sigs = new Set(receiptQueue.map(q=>sigOf(q.file)));
+  data.forEach(e=>(e.docs||[]).forEach(d=>d.sig&&sigs.add(d.sig)));
+  let dup = 0;
+  docs.forEach(f=>{ if (sigs.has(sigOf(f))) dup++; else { sigs.add(sigOf(f)); receiptQueue.push({file:f, kind:isPdf(f)?"invoice":"photo"}); } });
+  if (dup) showNotice(`${dup} file(s) were skipped because the same file is already attached or queued.`, "info", "qdup");
   updateReceiptQueue();
 }
 function updateReceiptQueue(){
-  document.getElementById("queueStatus").textContent=receiptQueue.length
-    ? `${receiptQueue.length} image(s) awaiting review. Review each before pressing Save entry.`
-    : "No images awaiting review.";
-  document.getElementById("queueActions").hidden=!receiptQueue.length;
+  $("queueStatus").textContent=receiptQueue.length
+    ? `${receiptQueue.length} document(s) awaiting review. Review each one before pressing Save entry.`
+    : "No documents awaiting review.";
+  $("queueList").innerHTML = receiptQueue.map((q,i)=>`<div class="qitem">${i+1}. ${escapeHTML(q.file.name)} <span class="muted">(${q.kind==="invoice"?"invoice":"photo"})</span></div>`).join("");
+  $("queueActions").hidden=!receiptQueue.length;
 }
 function clearReceiptQueue(){receiptQueue=[];updateReceiptQueue();}
-function loadNextReceipt(){
+async function loadNextReceipt(){
   if (!receiptQueue.length) return;
-  const existing=document.getElementById("photo").files.length;
-  if (existing && !confirm("Load the next image? Any unsaved details and receipt in the entry form will be replaced.")) return;
+  if ((formDocs.length || $("f").amount.value) && !confirm("Load the next document? Any unsaved details in the entry form will be replaced.")) return;
   cancelEditing();
-  const file=receiptQueue.shift();
-  const dt=new DataTransfer();dt.items.add(file);
-  const input=document.getElementById("photo");input.files=dt.files;
+  const q = receiptQueue.shift();
   updateReceiptQueue();
-  readReceipt({target:input});
-  document.getElementById("f").scrollIntoView({behavior:"smooth",block:"start"});
+  $("f").scrollIntoView({behavior:"smooth",block:"start"});
+  await addFormFiles([q.file], q.kind);
 }
 
-function download(name, text, type){
-  const blob = new Blob([text], { type });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = name; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
-}
-
-// Init
-document.querySelector('input[name=date]').value = new Date().toISOString().slice(0,10);
-fillCats(); fillYears(); render();
-document.getElementById("year").addEventListener("change", render);
-document.getElementById("photo").addEventListener("change", readReceipt);
-
-// UK date format: day/month/year
-function fmtDate(iso){
-  const [y, m, d] = String(iso).split("-");
-  return `${d}/${m}/${y}`;
-}
-
-// Loads the OCR library only when a receipt is photographed
-function loadScript(src){
-  return new Promise((resolve, reject)=>{
-    if (window.Tesseract) return resolve();
-    const s = document.createElement("script");
-    s.src = src; s.onload = resolve; s.onerror = reject;
-    document.head.appendChild(s);
-  });
-}
-
-// Pulls a date and total from receipt text. Assumes UK order (day first).
-function parseReceipt(text){
-  let date = null;
-  const dm = text.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})\b/);
-  if (dm){
-    let d = +dm[1], mo = +dm[2], y = +dm[3];
-    if (y < 100) y += 2000;
-    if (mo > 12){ [d, mo] = [mo, d]; }
-    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31){
-      date = `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-    }
-  }
-  const amtRe = /£?\s?(\d{1,4}[.,]\d{2})\b/g;
-  let amount = null;
-  for (const line of text.split(/\n/)){
-    if (/total|amount due|to pay|balance/i.test(line) && !/sub\s*-?\s*total/i.test(line)){
-      const all = [...line.matchAll(amtRe)];
-      if (all.length) amount = parseFloat(all[all.length-1][1].replace(",", "."));
-    }
-  }
-  if (amount == null){
-    const all = [...text.matchAll(amtRe)].map(m => parseFloat(m[1].replace(",", ".")));
-    if (all.length) amount = Math.max(...all);
-  }
-  return { date, amount };
-}
-
-// Reads the photographed receipt and fills in the amount and date. The user checks them before saving.
-async function readReceipt(ev){
-  const file = ev.target.files[0];
-  const msg = document.getElementById("saveMsg");
-  if (!file) return;
-  msg.textContent = "Reading receipt… this can take 20 seconds";
-  try {
-    await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
-    const res = await Tesseract.recognize(file, "eng");
-    const { date, amount } = parseReceipt(res.data.text);
-    const f = document.getElementById("f");
-    if (date) f.date.value = date;
-    if (amount != null) f.amount.value = amount.toFixed(2);
-    msg.textContent = (date || amount != null)
-      ? "Filled in from receipt. Please check the date and amount before saving."
-      : "Could not read the receipt. Please type the date and amount.";
-  } catch(e){
-    msg.textContent = "Could not read the receipt. Please type the date and amount.";
-  }
-}
+/* ---------------- init ---------------- */
+(async function init(){
+  $("f").date.value = new Date().toISOString().slice(0,10);
+  fillCats();
+  await initStorage();
+  fillYears(); render();
+  $("year").addEventListener("change", render);
+  $("gClient").value = localStorage.getItem("telehandlerBooks.gClientId")||"";
+  showBanner(); storageInfo();
+  // restore the half-filled new entry if we came back from Gmail
+  const p = getPending();
+  if (p && p.draft && !p.entryId && !$("f").amount.value){ const f=$("f"); for (const k in p.draft) if (f.elements[k] && p.draft[k]!=="") f.elements[k].value = p.draft[k]; }
+  window.__ready = true;
+})();
 </script>
 </body>
 </html>
